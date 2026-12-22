@@ -6,9 +6,9 @@ from enum import StrEnum
 class InvoiceFormat(StrEnum):
     """Supported invoice layouts."""
 
-    STANDARD = "format_1_standard"
-    DETAILED = "format_2_detailed"
-    COMPACT = "format_3_compact"
+    STANDARD = "format_1"
+    DETAILED = "format_2"
+    COMPACT = "format_3"
 
 
 TEMPLATE_FILENAMES: dict[InvoiceFormat, str] = {
