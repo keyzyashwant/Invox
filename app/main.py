@@ -29,6 +29,7 @@ from app.services.pdf_compiler import PdfCompileError
 from app.web.routes_pages import router as pages_router
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+ASSET_DIR = Path(__file__).resolve().parent / "templates" / "assets"
 
 
 @asynccontextmanager
@@ -64,6 +65,12 @@ def create_app() -> FastAPI:
 
     if STATIC_DIR.is_dir():
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    if ASSET_DIR.is_dir():
+        app.mount(
+            "/template-assets",
+            StaticFiles(directory=ASSET_DIR),
+            name="template-assets",
+        )
     return app
 
 

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Distributors{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold">Distributors</h1>
+    <p class="mt-1 text-sm text-slate-600">Manage billing and shipping details.</p>
+  </div>
+  <a href="/distributors/new" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+    Add distributor
+  </a>
+</div>
+
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+      <tr>
+        <th class="px-4 py-3">Name</th>
+        <th class="px-4 py-3">GSTIN</th>
+        <th class="px-4 py-3">State</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for distributor in distributors %}
+      <tr class="border-b border-slate-100">
+        <td class="px-4 py-3 font-medium">{{ distributor.name }}</td>
+        <td class="px-4 py-3">{{ distributor.gstin }}</td>
+        <td class="px-4 py-3">{{ distributor.state_code }}</td>
+        <td class="px-4 py-3">{{ "Active" if distributor.is_active else "Inactive" }}</td>
+        <td class="px-4 py-3 text-right">
+          <a href="/distributors/{{ distributor.id }}/edit" class="text-indigo-700 hover:underline">Edit</a>
+          {% if distributor.is_active %}
+          <form action="/distributors/{{ distributor.id }}/delete" method="post" class="inline">
+            <button type="submit" class="ml-3 text-red-700 hover:underline">Deactivate</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No distributors yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

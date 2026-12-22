@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-label="Detailed invoice preview">
+  <rect width="420" height="300" fill="#fff"/>
+  <rect x="24" y="24" width="372" height="252" rx="4" fill="none" stroke="#cbd5e1"/>
+  <rect x="48" y="48" width="104" height="22" fill="#0f766e"/>
+  <rect x="48" y="84" width="148" height="62" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="214" y="84" width="158" height="62" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="48" y="164" width="324" height="22" fill="#0f766e"/>
+  <rect x="48" y="198" width="324" height="8" fill="#94a3b8"/>
+  <rect x="48" y="216" width="324" height="8" fill="#cbd5e1"/>
+  <rect x="48" y="234" width="324" height="8" fill="#cbd5e1"/>
+</svg>

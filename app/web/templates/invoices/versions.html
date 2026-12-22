@@ -1,7 +1,43 @@
 {% extends "base.html" %}
-{% block title %}Invoice versions{% endblock %}
+{% block title %}Invoice history{% endblock %}
 {% block content %}
-<section id="invoice-versions">
-  <!-- Prior versions of one invoice. Not implemented yet. -->
-</section>
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold">{{ invoice.invoice_number }}</h1>
+    <p class="mt-1 text-sm text-slate-600">{{ distributor.name }} · Version history</p>
+  </div>
+  <a href="/invoices/{{ invoice.id }}/revisions/new" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+    Create revision
+  </a>
+</div>
+
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+      <tr>
+        <th class="px-4 py-3">Version</th>
+        <th class="px-4 py-3">Date</th>
+        <th class="px-4 py-3">Format</th>
+        <th class="px-4 py-3">Total</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for version in versions %}
+      <tr class="border-b border-slate-100">
+        <td class="px-4 py-3 font-medium">v{{ version.version_number }}</td>
+        <td class="px-4 py-3">{{ version.invoice_date }}</td>
+        <td class="px-4 py-3">{{ version.template_format }}</td>
+        <td class="px-4 py-3">{{ version.grand_total }}</td>
+        <td class="px-4 py-3 text-right">
+          <a href="/api/invoices/{{ invoice.id }}/versions/{{ version.version_number }}/pdf"
+             class="rounded-md border border-slate-300 px-3 py-1.5 text-indigo-700 hover:bg-slate-50">
+            Download PDF
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

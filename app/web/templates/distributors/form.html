@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit distributor{% else %}Add distributor{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <h1 class="mb-6 text-2xl font-semibold">{% if editing %}Edit distributor{% else %}Add distributor{% endif %}</h1>
+
+  {% if error_message %}
+  <div role="alert" class="mb-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+    <strong class="block font-semibold">Could not save the distributor</strong>
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <form action="{{ action }}" method="post" class="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
+    <div>
+      <label for="name" class="block text-sm font-medium">Name</label>
+      <input id="name" name="name" required value="{{ form_data.name }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div>
+        <label for="gstin" class="block text-sm font-medium">GSTIN</label>
+        <input id="gstin" name="gstin" required maxlength="15" value="{{ form_data.gstin }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+      </div>
+      <div>
+        <label for="state_code" class="block text-sm font-medium">State code</label>
+        <input id="state_code" name="state_code" required minlength="2" maxlength="2" value="{{ form_data.state_code }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+      </div>
+    </div>
+    <div>
+      <label for="billing_address" class="block text-sm font-medium">Billing address</label>
+      <textarea id="billing_address" name="billing_address" required rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ form_data.billing_address }}</textarea>
+    </div>
+    <div>
+      <label for="shipping_address" class="block text-sm font-medium">Shipping address</label>
+      <textarea id="shipping_address" name="shipping_address" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ form_data.shipping_address }}</textarea>
+    </div>
+    <div class="flex justify-end gap-3">
+      <a href="/distributors" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium">Cancel</a>
+      <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        {% if editing %}Save changes{% else %}Add distributor{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

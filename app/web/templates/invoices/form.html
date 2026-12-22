@@ -1,7 +1,119 @@
 {% extends "base.html" %}
-{% block title %}Invoice{% endblock %}
+{% block title %}{% if revision %}Create revision{% else %}New invoice{% endif %}{% endblock %}
 {% block content %}
-<form id="invoice-form">
-  <!-- Template selector and dynamic line items. Not implemented yet. -->
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold">
+    {% if revision %}Create invoice revision{% else %}Create invoice{% endif %}
+  </h1>
+  <p class="mt-1 text-sm text-slate-600">
+    {% if revision %}
+      The latest version is pre-filled. Saving creates a new immutable version.
+    {% else %}
+      Complete the invoice details and line items below.
+    {% endif %}
+  </p>
+</div>
+
+{% if error_message %}
+<div role="alert" class="mb-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+  <strong class="block font-semibold">Could not save the invoice</strong>
+  {{ error_message }}
+</div>
+{% endif %}
+
+<form id="invoice-form" action="{{ action }}" method="post" class="space-y-8">
+  <section class="rounded-lg border border-slate-200 bg-white p-6">
+    <h2 class="mb-4 text-lg font-semibold">Invoice details</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <div>
+        <label for="distributor_id" class="block text-sm font-medium">Distributor</label>
+        {% if revision %}
+        <input type="hidden" name="distributor_id" value="{{ form_data.distributor_id }}">
+        <select id="distributor_id" disabled class="mt-1 w-full rounded-md border border-slate-300 bg-slate-100 px-3 py-2">
+        {% else %}
+        <select id="distributor_id" name="distributor_id" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+        {% endif %}
+          <option value="">Select a distributor</option>
+          {% for distributor in distributors %}
+          <option value="{{ distributor.id }}" {% if form_data.distributor_id|string == distributor.id|string %}selected{% endif %}>
+            {{ distributor.name }} ({{ distributor.gstin }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="invoice_date" class="block text-sm font-medium">Invoice date</label>
+        <input id="invoice_date" name="invoice_date" type="date" required value="{{ form_data.invoice_date }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+      </div>
+      <div class="md:col-span-2">
+        <label for="po_number" class="block text-sm font-medium">PO number</label>
+        <input id="po_number" name="po_number" type="text" maxlength="100" value="{{ form_data.po_number }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-slate-200 bg-white p-6">
+    <h2 class="mb-4 text-lg font-semibold">Template</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+      {% for format in formats %}
+      <label class="cursor-pointer rounded-lg border border-slate-300 p-4 hover:border-indigo-500">
+        <input type="radio" name="template_format" value="{{ format.value }}" required {% if form_data.template_format|string == format.value|string %}checked{% endif %} class="mb-3">
+        <img src="/template-assets/previews/{{ format.value }}.svg" alt="{{ format.label }} preview" class="mb-3 h-36 w-full rounded bg-slate-100 object-contain">
+        <span class="block font-semibold">{{ format.label }}</span>
+        <span class="block text-sm text-slate-600">{{ format.description }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="rounded-lg border border-slate-200 bg-white p-6">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Line items</h2>
+      <button type="button"
+              hx-post="/web/invoices/line-items"
+              hx-include="#invoice-form"
+              hx-target="#line-items"
+              hx-swap="beforeend"
+              class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        Add line
+      </button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="border-b border-slate-200 text-left text-slate-600">
+          <tr>
+            <th class="px-2 py-2">Description</th>
+            <th class="px-2 py-2">HSN/SAC</th>
+            <th class="px-2 py-2">Quantity</th>
+            <th class="px-2 py-2">Unit price</th>
+            <th class="px-2 py-2">GST rate</th>
+            <th class="px-2 py-2"></th>
+          </tr>
+        </thead>
+        <tbody id="line-items">
+          {% for item in form_data.line_items %}
+          {% set index = loop.index0 %}
+          {% include "invoices/_line_item_row.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid gap-6 md:grid-cols-2">
+    <div id="totals-preview"
+         hx-post="/web/invoices/totals"
+         hx-trigger="change from:#invoice-form delay:300ms"
+         hx-include="#invoice-form"
+         hx-target="this"
+         hx-swap="outerHTML">
+      {% include "invoices/_totals_preview.html" %}
+    </div>
+    <div class="flex items-end justify-end">
+      <button type="submit" class="rounded-md bg-indigo-600 px-5 py-3 font-medium text-white hover:bg-indigo-700">
+        {% if revision %}Create revision{% else %}Create invoice{% endif %}
+      </button>
+    </div>
+  </section>
 </form>
 {% endblock %}

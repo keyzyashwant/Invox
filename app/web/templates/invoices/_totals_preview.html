@@ -1,0 +1,26 @@
+<div id="totals-preview" class="rounded-lg border border-slate-200 bg-white p-6">
+  <h2 class="mb-4 text-lg font-semibold">Totals preview</h2>
+  {% if error_message %}
+  <p role="alert" class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+    {{ error_message }}
+  </p>
+  {% elif totals %}
+  <dl class="space-y-2 text-sm">
+    <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ totals.subtotal }}</dd></div>
+    {% if tax_mode == "intra_state" %}
+    <div class="flex justify-between"><dt>CGST</dt><dd>{{ totals.cgst }}</dd></div>
+    <div class="flex justify-between"><dt>SGST</dt><dd>{{ totals.sgst }}</dd></div>
+    {% else %}
+    <div class="flex justify-between"><dt>IGST</dt><dd>{{ totals.igst }}</dd></div>
+    {% endif %}
+    {% if totals.round_off != 0 %}
+    <div class="flex justify-between"><dt>Round-off</dt><dd>{{ totals.round_off }}</dd></div>
+    {% endif %}
+    <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-semibold">
+      <dt>Grand total</dt><dd>{{ totals.grand_total }}</dd>
+    </div>
+  </dl>
+  {% else %}
+  <p class="text-sm text-slate-500">Select a distributor and enter line items to calculate totals.</p>
+  {% endif %}
+</div>
