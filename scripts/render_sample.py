@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from decimal import Decimal
 from pathlib import Path
 
-from app.domain.enums import TEMPLATE_FILENAMES, InvoiceFormat
-from app.domain.gst import LineItemInput, calculate_invoice
-from app.services.latex_renderer import build_context
-from app.services.pdf_compiler import compile_pdf
+if __package__ is None or __package__ == "":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.domain.enums import TEMPLATE_FILENAMES, InvoiceFormat  # noqa: E402
+from app.domain.gst import LineItemInput, calculate_invoice  # noqa: E402
+from app.services.latex_renderer import build_context  # noqa: E402
+from app.services.pdf_compiler import compile_pdf  # noqa: E402
 
 
 def _sample_context() -> dict[str, object]:
@@ -70,8 +74,9 @@ def main() -> None:
     """Compile a sample invoice for a chosen format."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "format",
+        "--format",
         choices=[item.value for item in InvoiceFormat],
+        required=True,
         help="invoice format to render",
     )
     args = parser.parse_args()
