@@ -1,4 +1,5 @@
-"""FastAPI dependencies for a database session and the current user.
+"""FastAPI dependencies for a database session and the current user."""
 
-Not implemented yet.
-"""
+from app.db.session import get_db
+
+__all__ = ["get_db"]

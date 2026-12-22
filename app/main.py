@@ -4,12 +4,28 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import IntegrityError
 
 from app.api.routes_auth import router as auth_router
 from app.api.routes_distributors import router as distributors_router
 from app.api.routes_invoices import router as invoices_router
 from app.config import get_settings
+from app.core.errors import (
+    ConflictError,
+    NotFoundError,
+    ValidationError,
+    compile_error_handler,
+    conflict_handler,
+    file_exists_handler,
+    integrity_error_handler,
+    invalid_request_handler,
+    not_found_handler,
+    validation_error_handler,
+    value_error_handler,
+)
+from app.services.pdf_compiler import PdfCompileError
 from app.web.routes_pages import router as pages_router
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -28,6 +44,14 @@ def create_app() -> FastAPI:
     """Build the FastAPI application and mount routers."""
     settings = get_settings()
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
+    app.add_exception_handler(RequestValidationError, invalid_request_handler)
+    app.add_exception_handler(ValidationError, validation_error_handler)
+    app.add_exception_handler(ValueError, value_error_handler)
+    app.add_exception_handler(NotFoundError, not_found_handler)
+    app.add_exception_handler(ConflictError, conflict_handler)
+    app.add_exception_handler(FileExistsError, file_exists_handler)
+    app.add_exception_handler(IntegrityError, integrity_error_handler)
+    app.add_exception_handler(PdfCompileError, compile_error_handler)
     app.include_router(auth_router)
     app.include_router(distributors_router)
     app.include_router(invoices_router)

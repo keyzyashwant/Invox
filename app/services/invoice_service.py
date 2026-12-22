@@ -283,11 +283,20 @@ async def list_invoices(session: AsyncSession) -> list[Invoice]:
     return list(result.scalars().all())
 
 
+async def get_invoice(session: AsyncSession, invoice_id: UUID) -> Invoice:
+    """Fetch an invoice header."""
+    invoice = await session.get(Invoice, invoice_id)
+    if invoice is None:
+        raise NotFoundError(f"Invoice {invoice_id} does not exist")
+    return invoice
+
+
 async def list_versions(
     session: AsyncSession,
     invoice_id: UUID,
 ) -> list[InvoiceVersion]:
     """List all immutable versions for an invoice."""
+    await get_invoice(session, invoice_id)
     result = await session.execute(
         select(InvoiceVersion)
         .where(InvoiceVersion.invoice_id == invoice_id)

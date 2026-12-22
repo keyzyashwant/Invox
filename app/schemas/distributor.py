@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.common import Gstin, StateCode
 
@@ -22,20 +22,20 @@ class _DistributorBase(BaseModel):
 class DistributorCreate(_DistributorBase):
     """Payload for creating a distributor."""
 
-    name: str
+    name: str = Field(min_length=1)
     gstin: Gstin
     state_code: StateCode
-    billing_address: str
+    billing_address: str = Field(min_length=1)
     shipping_address: str | None = None
 
 
 class DistributorUpdate(_DistributorBase):
     """Payload for updating a distributor."""
 
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1)
     gstin: Gstin | None = None
     state_code: StateCode | None = None
-    billing_address: str | None = None
+    billing_address: str | None = Field(default=None, min_length=1)
     shipping_address: str | None = None
     is_active: bool | None = None
 
