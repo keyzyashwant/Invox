@@ -1,0 +1,1 @@
+"""Invox application package."""

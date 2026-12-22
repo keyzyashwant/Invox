@@ -1,0 +1,10 @@
+---
+description: Invox spec, money, layering, and PDF rules
+alwaysApply: true
+---
+
+- Requirements: `docs/SPEC.md` is the source of truth. Layout: `docs/STRUCTURE.md`. Read the relevant parts before implementing; if code and spec conflict, say so instead of silently deviating, and update the spec when a decision changes.
+- Money is `Decimal` with `ROUND_HALF_UP` to `0.01`, never `float`.
+- Layering: `api`/`web` → `services` → `domain`/`db`. `domain/` is pure (no I/O).
+- Invoice versions are append-only (never `UPDATE`/`DELETE` versions or PDFs).
+- Everything rendered into LaTeX goes through `escape_latex()`; `pdflatex` runs with `-no-shell-escape`, `-halt-on-error`, and a timeout; temp dirs are removed in `finally`.

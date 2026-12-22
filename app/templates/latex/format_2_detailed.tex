@@ -1,0 +1,175 @@
+% Invox invoice template: format_2_detailed
+% Layout is not implemented yet.
+\documentclass[a4paper,11pt]{article}
+
+%# ── Jinja2 delimiters used by this file ──────────────────────────────────────
+%#   \VAR{expr}      variable output      (use |tex to escape user text)
+%#   \BLOCK{stmt}    for / if / endif ...
+%#   %% stmt         line statement
+%#   %# comment      line comment (stripped before compiling)
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[a4paper, top=15mm, bottom=15mm, left=15mm, right=15mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xltabular}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+% ── Colors ───────────────────────────────────────────────────────────────────
+\definecolor{tableheader}{RGB}{220,230,242}
+
+\pagestyle{empty}
+
+\newcommand{\invoiceline}{\noindent\rule{\linewidth}{0.6pt}}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── TOP HEADER ───────────────────────────────────────────────────────────────
+\noindent
+\begin{minipage}[c]{0.13\linewidth}
+  \includegraphics[width=2.2cm, height=2.2cm, keepaspectratio]{company_logo.png}
+\end{minipage}%
+\hspace{0.05cm}
+\begin{minipage}[c]{0.80\linewidth}
+  \centering
+  {\LARGE\bfseries M/s.\ \VAR{company.name|tex}}\\[2pt]
+  {\small\bfseries GSTN: \VAR{company.gstin|tex}}\\[2pt]
+%% for line in company.address_lines
+  {\small \VAR{line|tex}}\\
+%% endfor
+  {\small Contact: \VAR{company.phone|tex} \quad \VAR{company.email|tex}}
+\end{minipage}
+
+\vspace{4pt}
+\invoiceline\par\vspace{1.5pt}
+\invoiceline
+
+\vspace{6pt}
+\begin{center}
+  {\LARGE\bfseries\underline{Tax Invoice}}
+\end{center}
+\vspace{4pt}
+
+% ── INVOICE META ─────────────────────────────────────────────────────────────
+\noindent
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+  \textbf{Invoice No:} \VAR{invoice.number|tex} & \textbf{Date:} \VAR{invoice.date} \\[2pt]
+%% if invoice.po_number
+  \textbf{PO Number:} \VAR{invoice.po_number|tex} & \\
+%% endif
+\end{tabularx}
+
+\vspace{8pt}
+
+% ── BILL TO / SHIP TO ────────────────────────────────────────────────────────
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+  \textbf{Bill To:}\\[3pt]
+  \textbf{\VAR{distributor.name|tex}}\\[2pt]
+  \textbf{GSTIN: \VAR{distributor.gstin|tex}}\\[2pt]
+%% for line in distributor.billing_lines
+  \VAR{line|tex}\\
+%% endfor
+\end{minipage}%
+%% if distributor.shipping_lines
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+  \textbf{Ship To:}\\[3pt]
+  \textbf{\VAR{distributor.name|tex}}\\[2pt]
+%% for line in distributor.shipping_lines
+  \VAR{line|tex}\\
+%% endfor
+\end{minipage}
+%% endif
+
+\vspace{10pt}
+
+% ── LINE ITEMS TABLE (detailed: HSN, per-item CGST / SGST / IGST) ────────────
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.25}
+\noindent
+%% if totals.is_intra_state
+\begin{xltabular}{\linewidth}{|>{\raggedright\bfseries\arraybackslash}X|C{0.85cm}|R{1.05cm}|C{0.8cm}|R{0.95cm}|R{1.6cm}|C{0.95cm}|R{1.2cm}|C{0.95cm}|R{1.2cm}|R{1.65cm}|}
+%% else
+\begin{xltabular}{\linewidth}{|>{\raggedright\bfseries\arraybackslash}X|C{0.85cm}|R{1.05cm}|C{0.8cm}|R{0.95cm}|R{1.6cm}|C{0.95cm}|R{1.2cm}|R{1.65cm}|}
+%% endif
+  \hline
+  \rowcolor{tableheader}
+%% if totals.is_intra_state
+  \textbf{Description} & \textbf{HSN/ SAC} & \textbf{Qty} & \textbf{Unit} & \textbf{Rate (Rs)} & \textbf{Taxable Value (Rs)} & \textbf{CGST Rate} & \textbf{CGST Amt (Rs)} & \textbf{SGST Rate} & \textbf{SGST Amt (Rs)} & \textbf{Total Amount (Rs)} \\
+%% else
+  \textbf{Description} & \textbf{HSN/ SAC} & \textbf{Qty} & \textbf{Unit} & \textbf{Rate (Rs)} & \textbf{Taxable Value (Rs)} & \textbf{IGST Rate} & \textbf{IGST Amt (Rs)} & \textbf{Total Amount (Rs)} \\
+%% endif
+  \hline
+  \endhead
+%% for it in items
+%% if totals.is_intra_state
+  \VAR{it.description|tex} & \VAR{it.hsn|tex} & \VAR{it.quantity|tex} & \VAR{it.unit|tex} & \VAR{it.unit_price|tex} & \VAR{it.taxable_value|tex} & \VAR{it.cgst_rate|tex} & \VAR{it.cgst_amount|tex} & \VAR{it.sgst_rate|tex} & \VAR{it.sgst_amount|tex} & \VAR{it.total|tex} \\
+%% else
+  \VAR{it.description|tex} & \VAR{it.hsn|tex} & \VAR{it.quantity|tex} & \VAR{it.unit|tex} & \VAR{it.unit_price|tex} & \VAR{it.taxable_value|tex} & \VAR{it.igst_rate|tex} & \VAR{it.igst_amount|tex} & \VAR{it.total|tex} \\
+%% endif
+  \hline
+%% endfor
+%% if totals.is_intra_state
+  \textbf{Total} & & & & & \textbf{\VAR{totals.subtotal|tex}} & & \textbf{\VAR{totals.cgst|tex}} & & \textbf{\VAR{totals.sgst|tex}} & \textbf{\VAR{totals.grand_total|tex}} \\
+%% else
+  \textbf{Total} & & & & & \textbf{\VAR{totals.subtotal|tex}} & & \textbf{\VAR{totals.igst|tex}} & \textbf{\VAR{totals.grand_total|tex}} \\
+%% endif
+  \hline
+\end{xltabular}
+\endgroup
+
+\vspace{8pt}
+
+% ── AMOUNT IN WORDS ──────────────────────────────────────────────────────────
+\noindent\textbf{In Words:} \textit{\VAR{totals.amount_in_words|tex}}
+
+\vspace{10pt}
+
+% ── BANK DETAILS ─────────────────────────────────────────────────────────────
+\noindent\underline{\textbf{Payments to be made as per below details}}\\[4pt]
+\textbf{Name:} \VAR{company.bank.account_name|tex}\\[2pt]
+\textbf{Bank:} \VAR{company.bank.bank_name|tex},\quad \textbf{IFSC Code:} \VAR{company.bank.ifsc|tex},\quad \textbf{A/c. No:} \VAR{company.bank.account_no|tex}\\[2pt]
+\textbf{Bank address:} \VAR{company.bank.address|tex}
+
+\vspace{12pt}
+
+% ── TERMS ────────────────────────────────────────────────────────────────────
+\noindent\textbf{Points to be noted}
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+%% for term in company.terms
+  \item \VAR{term|tex}
+%% endfor
+\end{itemize}
+
+\vspace{16pt}
+
+% ── SIGNATURE BLOCK ──────────────────────────────────────────────────────────
+\noindent
+\begin{flushright}
+  Thanking you,\\[4pt]
+  \VAR{company.name|tex}\\[8pt]
+  \VAR{company.signatory|tex}
+\end{flushright}
+
+\vspace{10pt}
+\invoiceline
+
+\begin{center}
+  \small\textit{This is a system generated bill and does not require signature}
+\end{center}
+
+\end{document}
