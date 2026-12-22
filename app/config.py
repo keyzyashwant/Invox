@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     r2_bucket: str = "invox"
     r2_endpoint_url: str = "http://localhost:9000"
     r2_region: str = "auto"
+    pdflatex_timeout_seconds: float = 30
 
 
 @lru_cache
