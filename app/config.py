@@ -1,5 +1,6 @@
 """Environment-backed settings, including seller company details."""
 
+from decimal import Decimal
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,6 +41,15 @@ class Settings(BaseSettings):
     r2_endpoint_url: str = "http://localhost:9000"
     r2_region: str = "auto"
     pdflatex_timeout_seconds: float = 30
+    allowed_gst_rates: tuple[Decimal, ...] = (
+        Decimal("0"),
+        Decimal("0.25"),
+        Decimal("3"),
+        Decimal("5"),
+        Decimal("18"),
+        Decimal("40"),
+    )
+    round_off_to_rupee: bool = True
 
 
 @lru_cache
