@@ -154,11 +154,15 @@ async def _create_distributor(session_factory: async_sessionmaker[AsyncSession])
         return distributor.id
 
 
-def _create_payload(distributor_id: uuid.UUID) -> InvoiceCreate:
+def _create_payload(
+    distributor_id: uuid.UUID,
+    invoice_number: str | None = None,
+) -> InvoiceCreate:
     return InvoiceCreate.model_validate(
         {
             "distributor_id": distributor_id,
             "invoice_date": "2026-04-01",
+            "invoice_number": invoice_number,
             "po_number": "PO-1",
             "template_format": InvoiceFormat.STANDARD,
             "line_items": [
@@ -215,6 +219,26 @@ def _mock_pdf_and_storage(
     monkeypatch.setattr(invoice_service, "compile_pdf", fake_compile)
     monkeypatch.setattr(invoice_service, "upload_pdf", fake_upload)
     monkeypatch.setattr(invoice_service, "delete", fake_delete)
+
+
+@pytest.mark.asyncio
+async def test_create_uses_supplied_invoice_number(
+    postgres_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session_factory = await _reset_database(postgres_url)
+    distributor_id = await _create_distributor(session_factory)
+    uploads: dict[str, bytes] = {}
+    _mock_pdf_and_storage(monkeypatch, uploads)
+
+    async with session_factory() as session:
+        invoice = await create_invoice(
+            session,
+            _create_payload(distributor_id, "CUSTOM-001"),
+        )
+
+    assert invoice.invoice_number == "CUSTOM-001"
+    assert "invoices/CUSTOM-001_v1.pdf" in uploads
 
 
 @pytest.mark.asyncio

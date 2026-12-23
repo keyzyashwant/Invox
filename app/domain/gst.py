@@ -89,6 +89,7 @@ def calculate_invoice(
     buyer_state_code: str,
     allowed_rates: Iterable[Decimal],
     round_off_to_rupee: bool,
+    is_intra_state: bool | None = None,
 ) -> InvoiceTotals:
     """Calculate invoice totals using per-line GST rounding."""
     item_list = tuple(items)
@@ -112,7 +113,12 @@ def calculate_invoice(
             raise ValueError("gst_rate is not allowed")
 
         taxable = _quantize(_multiply(item.quantity, item.unit_price), CENT)
-        if seller_state_code == buyer_state_code:
+        intra_state = (
+            seller_state_code == buyer_state_code
+            if is_intra_state is None
+            else is_intra_state
+        )
+        if intra_state:
             tax = _quantize(_divide(_multiply(taxable, item.gst_rate), Decimal("200")), CENT)
             cgst = sgst = tax
             igst = ZERO_MONEY

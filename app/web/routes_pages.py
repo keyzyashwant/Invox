@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -110,6 +111,8 @@ def _raw_invoice_values(form: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "distributor_id": form.get("distributor_id"),
         "invoice_date": form.get("invoice_date"),
+        "invoice_number": form.get("invoice_number"),
+        "tax_mode": form.get("tax_mode"),
         "po_number": form.get("po_number"),
         "template_format": form.get("template_format"),
         "line_items": line_items,
@@ -138,6 +141,12 @@ def _invoice_payload(
     revision: bool,
 ) -> InvoiceCreate | InvoiceRevise:
     values = _raw_invoice_values(form)
+    values["invoice_number"] = values["invoice_number"] or None
+    values["tax_mode"] = (
+        None
+        if values["tax_mode"] in (None, "", "auto")
+        else values["tax_mode"]
+    )
     values["po_number"] = values["po_number"] or None
     values["line_items"] = [
         item.model_dump()
@@ -153,6 +162,8 @@ def _default_invoice_values() -> dict[str, Any]:
     return {
         "distributor_id": None,
         "invoice_date": date.today().isoformat(),
+        "invoice_number": "",
+        "tax_mode": "auto",
         "po_number": "",
         "template_format": InvoiceFormat.STANDARD,
         "line_items": [
@@ -171,6 +182,15 @@ def _version_values(version: Any) -> dict[str, Any]:
     return {
         "distributor_id": version.distributor_snapshot["id"],
         "invoice_date": version.invoice_date.isoformat(),
+        "tax_mode": (
+            "intra_state"
+            if any(
+                Decimal(str(item.get("cgst", "0"))) != 0
+                or Decimal(str(item.get("sgst", "0"))) != 0
+                for item in version.line_items
+            )
+            else "inter_state"
+        ),
         "po_number": version.po_number or "",
         "template_format": version.template_format,
         "line_items": [
@@ -566,7 +586,12 @@ async def invoice_revision(
 @router.post("/web/invoices/line-items")
 async def invoice_line_item_partial(request: Request) -> Response:
     form = await request.form()
-    index = len(form.getlist("description"))
+    indices = [
+        int(value)
+        for value in form.getlist("line_item_index")
+        if str(value).isdigit()
+    ]
+    index = max(indices, default=-1) + 1
     return _template(
         request,
         "invoices/_line_item_row.html",
@@ -590,11 +615,20 @@ async def invoice_totals(
     session: AsyncSession = Depends(get_db),
 ) -> Response:
     form = await request.form()
+    distributor_value = str(form.get("distributor_id") or "").strip()
+    if not distributor_value:
+        return _template(
+            request,
+            "invoices/_totals_preview.html",
+            {"totals": None, "tax_mode": None, "error_message": None},
+        )
+
     try:
-        distributor_id = UUID(str(form.get("distributor_id")))
+        distributor_id = UUID(distributor_value)
         distributor = await get_distributor(session, distributor_id)
         items = _line_items(form)
         settings = get_settings()
+        selected_tax_mode = form.get("tax_mode")
         totals = calculate_invoice(
             (
                 LineItemInput(
@@ -610,6 +644,13 @@ async def invoice_totals(
             buyer_state_code=distributor.state_code,
             allowed_rates=settings.allowed_gst_rates,
             round_off_to_rupee=settings.round_off_to_rupee,
+            is_intra_state=(
+                True
+                if selected_tax_mode == "intra_state"
+                else False
+                if selected_tax_mode == "inter_state"
+                else None
+            ),
         )
     except (ValidationError, ValueError, NotFoundError) as error:
         message = (
@@ -625,9 +666,13 @@ async def invoice_totals(
         )
 
     tax_mode = (
-        "intra_state"
-        if get_settings().company_state_code == distributor.state_code
-        else "inter_state"
+        selected_tax_mode
+        if selected_tax_mode in ("intra_state", "inter_state")
+        else (
+            "intra_state"
+            if get_settings().company_state_code == distributor.state_code
+            else "inter_state"
+        )
     )
     return _template(
         request,

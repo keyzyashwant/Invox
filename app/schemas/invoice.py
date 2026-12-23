@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
@@ -31,6 +31,8 @@ class InvoiceCreate(BaseModel):
 
     distributor_id: UUID
     invoice_date: date
+    invoice_number: str | None = Field(default=None, max_length=20)
+    tax_mode: Literal["intra_state", "inter_state"] | None = None
     po_number: str | None = Field(default=None, max_length=100)
     template_format: InvoiceFormat
     line_items: Annotated[list[LineItemIn], Field(min_length=1)]
@@ -40,6 +42,7 @@ class InvoiceRevise(BaseModel):
     """Payload for issuing a new version of an existing invoice."""
 
     invoice_date: date
+    tax_mode: Literal["intra_state", "inter_state"] | None = None
     po_number: str | None = Field(default=None, max_length=100)
     template_format: InvoiceFormat
     line_items: Annotated[list[LineItemIn], Field(min_length=1)]

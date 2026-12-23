@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Mapping
@@ -38,7 +39,7 @@ def _timeout_tail(log_path: Path, error: subprocess.TimeoutExpired) -> str:
 
 def compile_pdf(format: InvoiceFormat | str, context: Mapping[str, Any]) -> bytes:
     """Render and compile an invoice, returning the generated PDF bytes."""
-    temp_dir = Path(tempfile.mkdtemp(prefix="inv_", dir="/tmp"))
+    temp_dir = Path(tempfile.mkdtemp(prefix="inv_"))
     try:
         for asset in ("company_logo.png", "signature.png"):
             shutil.copy2(ASSETS_DIR / asset, temp_dir / asset)
@@ -56,6 +57,8 @@ def compile_pdf(format: InvoiceFormat | str, context: Mapping[str, Any]) -> byte
             "-no-shell-escape",
             "invoice.tex",
         ]
+        if sys.platform == "win32":
+            command.insert(1, "-enable-installer")
         try:
             completed = subprocess.run(
                 command,
@@ -65,6 +68,10 @@ def compile_pdf(format: InvoiceFormat | str, context: Mapping[str, Any]) -> byte
                 timeout=timeout,
                 check=False,
             )
+        except FileNotFoundError as error:
+            raise PdfCompileError(
+                "pdflatex is not installed or is not available on PATH"
+            ) from error
         except subprocess.TimeoutExpired as error:
             raise PdfCompileError(
                 f"pdflatex timed out after {timeout} seconds:\n"

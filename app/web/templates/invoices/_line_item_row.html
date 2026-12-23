@@ -1,8 +1,9 @@
 <tr id="line-item-{{ index }}" class="border-b border-slate-100">
   <td class="px-2 py-2">
+    <input type="hidden" name="line_item_index" value="{{ index }}">
     <input name="description" required value="{{ item.get('description', '') }}" class="w-full rounded-md border border-slate-300 px-2 py-1.5">
   </td>
-  <td class="px-2 py-2">
+  <td class="format-hsn px-2 py-2">
     <input name="hsn_sac" required value="{{ item.get('hsn_sac', '') }}" class="w-full rounded-md border border-slate-300 px-2 py-1.5">
   </td>
   <td class="px-2 py-2">
@@ -12,12 +13,7 @@
     <input name="unit_price" type="number" min="0" step="0.01" required value="{{ item.get('unit_price', '') }}" class="w-28 rounded-md border border-slate-300 px-2 py-1.5">
   </td>
   <td class="px-2 py-2">
-    <select name="gst_rate" required class="w-24 rounded-md border border-slate-300 px-2 py-1.5">
-      <option value="">Rate</option>
-      {% for rate in gst_rates %}
-      <option value="{{ rate }}" {% if item.get('gst_rate', '')|string == rate|string %}selected{% endif %}>{{ rate }}%</option>
-      {% endfor %}
-    </select>
+    <input name="gst_rate" type="number" min="0" step="0.01" list="gst-rate-options" required value="{{ item.get('gst_rate', '') }}" placeholder="Rate" class="w-24 rounded-md border border-slate-300 px-2 py-1.5">
   </td>
   <td class="px-2 py-2">
     <button type="button"

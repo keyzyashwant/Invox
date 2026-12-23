@@ -18,9 +18,13 @@
 
 \begin{document}
 \begin{center}
+\BLOCK{if company.name}
   {\LARGE\bfseries \VAR{company.name|tex}}\\[2pt]
+\BLOCK{endif}
   {\small GSTN: \VAR{company.gstin|tex}}\\[2pt]
+\BLOCK{if company.address}
   {\small \VAR{company.address|latex_address}}
+\BLOCK{endif}
 \end{center}
 
 \vspace{4pt}
@@ -82,8 +86,12 @@
 
 \vspace{12pt}
 \begin{flushright}
+\BLOCK{if company.name}
   \VAR{company.name|tex}\\[8pt]
+\BLOCK{endif}
+\BLOCK{if company.signatory}
   \VAR{company.signatory|tex}
+\BLOCK{endif}
 \end{flushright}
 
 \vspace{10pt}

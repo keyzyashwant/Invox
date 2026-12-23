@@ -74,6 +74,7 @@ def _calculate(
     line_items: list[LineItemIn],
     seller_state_code: str,
     buyer_state_code: str,
+    tax_mode: str | None,
 ) -> InvoiceTotals:
     settings = get_settings()
     return calculate_invoice(
@@ -82,6 +83,13 @@ def _calculate(
         buyer_state_code=buyer_state_code,
         allowed_rates=settings.allowed_gst_rates,
         round_off_to_rupee=settings.round_off_to_rupee,
+        is_intra_state=(
+            True
+            if tax_mode == "intra_state"
+            else False
+            if tax_mode == "inter_state"
+            else None
+        ),
     )
 
 
@@ -156,11 +164,14 @@ async def create_invoice(
                 create_payload.line_items,
                 get_settings().company_state_code,
                 distributor.state_code,
+                create_payload.tax_mode,
             )
-            invoice_number = await allocate_invoice_number(
-                session,
-                create_payload.invoice_date,
-            )
+            invoice_number = create_payload.invoice_number
+            if invoice_number is None:
+                invoice_number = await allocate_invoice_number(
+                    session,
+                    create_payload.invoice_date,
+                )
             pdf = await _compile(
                 invoice_number,
                 create_payload,
@@ -233,6 +244,7 @@ async def revise_invoice(
                 revise_payload.line_items,
                 get_settings().company_state_code,
                 distributor.state_code,
+                revise_payload.tax_mode,
             )
             next_version = invoice.latest_version + 1
             object_key = f"invoices/{invoice.invoice_number}_v{next_version}.pdf"

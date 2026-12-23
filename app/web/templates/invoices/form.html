@@ -45,10 +45,33 @@
         <label for="invoice_date" class="block text-sm font-medium">Invoice date</label>
         <input id="invoice_date" name="invoice_date" type="date" required value="{{ form_data.invoice_date }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
       </div>
+      {% if not revision %}
+      <div class="md:col-span-2">
+        <label for="invoice_number" class="block text-sm font-medium">Invoice number</label>
+        <input id="invoice_number" name="invoice_number" type="text" maxlength="20" value="{{ form_data.invoice_number }}" placeholder="Leave blank to auto-generate" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+      </div>
+      {% endif %}
       <div class="md:col-span-2">
         <label for="po_number" class="block text-sm font-medium">PO number</label>
         <input id="po_number" name="po_number" type="text" maxlength="100" value="{{ form_data.po_number }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
       </div>
+      <fieldset class="md:col-span-2">
+        <legend class="block text-sm font-medium">Tax treatment</legend>
+        <div class="mt-2 flex flex-wrap gap-4">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="radio" name="tax_mode" value="auto" {% if form_data.tax_mode in [None, '', 'auto'] %}checked{% endif %}>
+            Auto from distributor state
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="radio" name="tax_mode" value="intra_state" {% if form_data.tax_mode == 'intra_state' %}checked{% endif %}>
+            Intra-state (CGST + SGST)
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="radio" name="tax_mode" value="inter_state" {% if form_data.tax_mode == 'inter_state' %}checked{% endif %}>
+            Inter-state (IGST)
+          </label>
+        </div>
+      </fieldset>
     </div>
   </section>
 
@@ -83,7 +106,7 @@
         <thead class="border-b border-slate-200 text-left text-slate-600">
           <tr>
             <th class="px-2 py-2">Description</th>
-            <th class="px-2 py-2">HSN/SAC</th>
+            <th id="hsn-sac-header" class="format-hsn px-2 py-2">HSN/SAC</th>
             <th class="px-2 py-2">Quantity</th>
             <th class="px-2 py-2">Unit price</th>
             <th class="px-2 py-2">GST rate</th>
@@ -101,12 +124,7 @@
   </section>
 
   <section class="grid gap-6 md:grid-cols-2">
-    <div id="totals-preview"
-         hx-post="/web/invoices/totals"
-         hx-trigger="change from:#invoice-form delay:300ms"
-         hx-include="#invoice-form"
-         hx-target="this"
-         hx-swap="outerHTML">
+    <div id="totals-preview">
       {% include "invoices/_totals_preview.html" %}
     </div>
     <div class="flex items-end justify-end">
@@ -116,4 +134,65 @@
     </div>
   </section>
 </form>
+
+<datalist id="gst-rate-options">
+  {% for rate in gst_rates %}
+  <option value="{{ rate }}"></option>
+  {% endfor %}
+</datalist>
+
+<script>
+  (() => {
+    const form = document.getElementById("invoice-form");
+    if (!form) return;
+
+    let previewTimer;
+    let previewRequest;
+    const updateTotals = () => {
+      window.clearTimeout(previewTimer);
+      previewTimer = window.setTimeout(async () => {
+        previewRequest?.abort();
+        previewRequest = new AbortController();
+        try {
+          const response = await fetch("/web/invoices/totals", {
+            method: "POST",
+            body: new FormData(form),
+            signal: previewRequest.signal,
+          });
+          const html = await response.text();
+          const preview = document.getElementById("totals-preview");
+          if (preview) preview.outerHTML = html;
+        } catch (error) {
+          if (error.name !== "AbortError") console.error(error);
+        }
+      }, 300);
+    };
+
+    form.addEventListener("input", updateTotals);
+    form.addEventListener("change", updateTotals);
+
+    const syncFormat = () => {
+      const selected = form.querySelector('input[name="template_format"]:checked');
+      const compact = selected?.value === "format_3";
+      document.querySelectorAll(".format-hsn").forEach((element) => {
+        element.hidden = compact;
+      });
+      form.querySelectorAll('input[name="hsn_sac"]').forEach((input) => {
+        if (compact && !input.value.trim()) {
+          input.value = "N/A";
+          input.dataset.autoHsn = "true";
+        } else if (!compact && input.dataset.autoHsn === "true") {
+          input.value = "";
+          delete input.dataset.autoHsn;
+        }
+      });
+    };
+
+    form.addEventListener("change", (event) => {
+      if (event.target.matches('input[name="template_format"]')) syncFormat();
+    });
+    document.body.addEventListener("htmx:afterSwap", syncFormat);
+    syncFormat();
+  })();
+</script>
 {% endblock %}

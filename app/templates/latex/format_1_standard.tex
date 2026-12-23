@@ -30,8 +30,12 @@
   \centering
   {\LARGE\bfseries M/s.\ \VAR{company.name|tex}}\\[2pt]
   {\small\bfseries GSTN: \VAR{company.gstin|tex}}\\[2pt]
+\BLOCK{if company.address}
   {\small \VAR{company.address|latex_address}}\\[2pt]
-  {\small Contact: \VAR{company.phone|tex} \quad \VAR{company.email|tex}}
+\BLOCK{endif}
+\BLOCK{if company.phone or company.email}
+  {\small Contact: \VAR{company.phone|tex}\BLOCK{if company.phone and company.email} \quad \BLOCK{endif}\VAR{company.email|tex}}
+\BLOCK{endif}
 \end{minipage}
 
 \vspace{4pt}
@@ -134,20 +138,26 @@
 
 \vspace{12pt}
 
+\BLOCK{if company.terms}
 \noindent\textbf{Points to be noted}
 \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
 \BLOCK{for term in company.terms}
   \item \VAR{term|tex}
 \BLOCK{endfor}
 \end{itemize}
+\BLOCK{endif}
 
 \vspace{16pt}
 
 \noindent
 \begin{flushright}
   Thanking you,\\[4pt]
+\BLOCK{if company.name}
   \VAR{company.name|tex}\\[8pt]
+\BLOCK{endif}
+\BLOCK{if company.signatory}
   \VAR{company.signatory|tex}
+\BLOCK{endif}
 \end{flushright}
 
 \vspace{10pt}

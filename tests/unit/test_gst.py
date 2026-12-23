@@ -179,6 +179,21 @@ def test_rejects_invalid_line(quantity: str, price: str, rate: str) -> None:
         calculate_invoice([_item(price, rate, quantity=quantity)], "29", "29", ALLOWED, False)
 
 
+def test_tax_mode_override_can_force_intra_state() -> None:
+    total = calculate_invoice(
+        [_item("100", "18")],
+        "29",
+        "27",
+        ALLOWED,
+        False,
+        is_intra_state=True,
+    )
+
+    assert total.cgst == Decimal("9.00")
+    assert total.sgst == Decimal("9.00")
+    assert total.igst == Decimal("0.00")
+
+
 def test_rejects_empty_invoice_and_float_inputs() -> None:
     with pytest.raises(ValueError):
         calculate_invoice([], "29", "29", ALLOWED, False)
