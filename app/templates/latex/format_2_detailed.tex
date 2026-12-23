@@ -59,20 +59,18 @@
 \vspace{8pt}
 
 \noindent
-\begin{minipage}[t]{0.48\linewidth}
+\begin{minipage}[t]{\linewidth}
   \textbf{Bill To:}\\[3pt]
   \textbf{\VAR{distributor.name|tex}}\\[2pt]
   \textbf{GSTIN: \VAR{distributor.gstin|tex}}\\[2pt]
   \VAR{distributor.billing_address|latex_address}
-\end{minipage}%
 \BLOCK{if distributor.shipping_address}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
+  \par\vspace{8pt}
   \textbf{Ship To:}\\[3pt]
   \textbf{\VAR{distributor.name|tex}}\\[2pt]
   \VAR{distributor.shipping_address|latex_address}
-\end{minipage}
 \BLOCK{endif}
+\end{minipage}
 
 \vspace{10pt}
 

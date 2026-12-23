@@ -115,7 +115,7 @@ def _normalize_company(company: object) -> dict[str, Any]:
 def _normalize_distributor(distributor_snapshot: object) -> dict[str, Any]:
     source = _as_mapping(distributor_snapshot)
     billing_address = _get(source, "billing_address", "")
-    shipping_address = _get(source, "shipping_address", "")
+    shipping_address = _get(source, "shipping_address")
     billing_lines = _get(source, "billing_lines")
     shipping_lines = _get(source, "shipping_lines")
     if billing_lines is None:

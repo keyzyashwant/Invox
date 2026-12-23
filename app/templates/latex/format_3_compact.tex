@@ -40,9 +40,19 @@
 \BLOCK{if invoice.po_number}
 \textbf{PO Number:} \VAR{invoice.po_number|tex}\\[2pt]
 \BLOCK{endif}
-\textbf{Bill To:} \VAR{distributor.name|tex}\quad
-\textbf{GSTIN:} \VAR{distributor.gstin|tex}\\[2pt]
-\VAR{distributor.billing_address|latex_address}
+\noindent
+\begin{minipage}[t]{\linewidth}
+  \textbf{Bill To:}\\[3pt]
+  \textbf{\VAR{distributor.name|tex}}\\[2pt]
+  \textbf{GSTIN: \VAR{distributor.gstin|tex}}\\[2pt]
+  \VAR{distributor.billing_address|latex_address}
+\BLOCK{if distributor.shipping_address}
+  \par\vspace{8pt}
+  \textbf{Ship To:}\\[3pt]
+  \textbf{\VAR{distributor.name|tex}}\\[2pt]
+  \VAR{distributor.shipping_address|latex_address}
+\BLOCK{endif}
+\end{minipage}
 
 \vspace{8pt}
 
